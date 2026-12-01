@@ -50,34 +50,32 @@
                 <div class="col-lg-7">
                     <div class="card shadow-sm border-0 h-100">
                         <div class="card-body p-4">
-                            <h4 class="fw-bold mb-4">Jak zapisać się na kurs?</h4>
+                            <h4 class="fw-bold mb-3">Planujesz zapisać się na kurs?</h4>
+                            <p class="text-muted mb-3">Aby przyspieszyć formalności podczas wizyty w biurze, zabierz ze sobą:</p>
 
-                            <div class="mb-4">
-                                <h6 class="fw-bold text-primary">Krok 1: Wyrobienie numeru PKK</h6>
-                                <p class="text-muted small mb-0">
-                                    Wykonaj badania lekarskie, zrób zdjęcie do prawa jazdy i złóż wniosek w swoim Wydziale Komunikacji, aby otrzymać 20-cyfrowy Profil Kandydata na Kierowcę (PKK).
-                                </p>
-                            </div>
+                            <ul class="list-unstyled mb-4">
+                                <li class="d-flex align-items-start gap-2 mb-3">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="text-primary flex-shrink-0 mt-1" viewBox="0 0 16 16">
+                                        <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                                    </svg>
+                                    <span><strong>Numer PKK (Profil Kandydata na Kierowcę)</strong> – wyrobisz go bezpłatnie w wydziale komunikacji.</span>
+                                </li>
+                                <li class="d-flex align-items-start gap-2 mb-3">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="text-primary flex-shrink-0 mt-1" viewBox="0 0 16 16">
+                                        <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                                    </svg>
+                                    <span><strong>Dowód osobisty lub paszport.</strong></span>
+                                </li>
+                                <li class="d-flex align-items-start gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="text-primary flex-shrink-0 mt-1" viewBox="0 0 16 16">
+                                        <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                                    </svg>
+                                    <span><strong>Zgodę rodzica/opiekuna</strong> – jeśli nie masz jeszcze ukończonych 18 lat.</span>
+                                </li>
+                            </ul>
 
-                            <div class="mb-4">
-                                <h6 class="fw-bold text-primary">Krok 2: Założenie konta i kontakt z biurem</h6>
-                                <p class="text-muted small mb-0">
-                                    Zarejestruj się w naszym systemie lub skontaktuj telefonicznie/osobiście z biurem {{ config('app.name', 'OSK L-auto') }}, podając numer PKK oraz wybraną kategorię kursu.
-                                </p>
-                            </div>
-
-                            <div class="mb-4">
-                                <h6 class="fw-bold text-primary">Krok 3: Start szkolenia i dostęp do analiz</h6>
-                                <p class="text-muted small mb-0">
-                                    Po potwierdzeniu zapisu przez biuro uzyskasz dostęp do swojego harmonogramu jazd, wyników z oceną punktową oraz porównania postępów z grupą w Panelu Kursanta.
-                                </p>
-                            </div>
-
-                            <div class="d-flex flex-wrap gap-2">
-                                @guest
-                                    <a href="{{ route('register') }}" class="btn btn-primary">Załóż konto kursanta</a>
-                                @endguest
-                                <a href="{{ route('public.courses') }}" class="btn btn-outline-primary">Sprawdź dostępne kursy</a>
+                            <div class="alert alert-light border mb-0 small">
+                                <strong>Nie masz jeszcze numeru PKK?</strong> Zadzwoń lub przyjdź do biura – pomożemy Ci załatwić badania lekarskie i wszystkie formalności krok po kroku.
                             </div>
                         </div>
                     </div>
