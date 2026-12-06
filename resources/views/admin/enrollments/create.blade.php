@@ -9,9 +9,9 @@
                 @csrf
 
                 <div class="row mb-3">
-                    <div class="col-md-6">
+                 <div class="col-md-6">
                         <label for="user_id" class="form-label">Kursant <span class="text-danger">*</span></label>
-                        <select class="form-select @error('user_id') is-invalid @enderror" id="user_id" name="user_id" required>
+                        <select class="form-select @error('user_id') is-invalid @enderror" id="user_id" name="user_id" data-searchable required>
                             <option value="">Wybierz kursanta...</option>
                             @foreach($students as $student)
                                 <option value="{{ $student->id }}" {{ old('user_id') == $student->id ? 'selected' : '' }}>

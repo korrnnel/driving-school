@@ -59,7 +59,7 @@
                     <div class="row">
                         <div class="col-md-6">
                             <label for="license_number" class="form-label">Numer uprawnień <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control @error('license_number') is-invalid @enderror" id="license_number" name="license_number" value="{{ old('license_number') }}" maxlength="7">
+                            <input type="text" class="form-control @error('license_number') is-invalid @enderror" id="license_number" name="license_number" value="{{ old('license_number') }}" minlength="6" maxlength="7" pattern="[A-Za-z]{2,3}[0-9]{4}" title="Format: 2 lub 3 litery oraz 4 cyfry (np. RZ1234 lub KRA1234)" placeholder="np. RZ1234">
                             @error('license_number') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                         <div class="col-md-6 mt-3 mt-md-0">

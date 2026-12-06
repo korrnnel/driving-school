@@ -28,11 +28,11 @@ class UserFactory extends Factory
     }
 
 
-    public function instructor(): static
+  public function instructor(): static
     {
         return $this->state(fn (array $attributes) => [
             'role' => 'instructor',
-            'license_number' => strtoupper(fake()->unique()->bothify('??#####')),
+            'license_number' => fake()->unique()->regexify('[A-Z]{2,3}[0-9]{4}'),
         ]);
     }
 

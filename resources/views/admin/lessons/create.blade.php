@@ -11,9 +11,9 @@
                 <div class="mb-4 pb-3 border-bottom">
                     <h5 class="mb-3">Dane logistyczne</h5>
 
-                    <div class="mb-3">
+                   <div class="mb-3">
                         <label for="enrollment_id" class="form-label">Kursant (Zapis) <span class="text-danger">*</span></label>
-                        <select class="form-select @error('enrollment_id') is-invalid @enderror" id="enrollment_id" name="enrollment_id" required>
+                        <select class="form-select @error('enrollment_id') is-invalid @enderror" id="enrollment_id" name="enrollment_id" data-searchable required>
                             <option value="">Wybierz aktywnego kursanta...</option>
                             @foreach($enrollments as $enrollment)
                                 <option value="{{ $enrollment->id }}" {{ old('enrollment_id') == $enrollment->id ? 'selected' : '' }}>

@@ -10,7 +10,7 @@
 
                 <div class="mb-3">
                     <label for="enrollment_id" class="form-label">Kursant (Zapis) <span class="text-danger">*</span></label>
-                    <select class="form-select @error('enrollment_id') is-invalid @enderror" id="enrollment_id" name="enrollment_id" required>
+                    <select class="form-select @error('enrollment_id') is-invalid @enderror" id="enrollment_id" name="enrollment_id" data-searchable required>
                         <option value="">Wybierz zapis kursanta...</option>
                         @foreach($enrollments as $enrollment)
                             <option value="{{ $enrollment->id }}" {{ old('enrollment_id') == $enrollment->id ? 'selected' : '' }}>

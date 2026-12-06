@@ -52,17 +52,18 @@ class ExamController extends Controller
 
         return view('admin.exams.index', compact('exams', 'search', 'type', 'category', 'result'));
     }
-    public function create(): View
+  public function create(): View
     {
-
-        $enrollments = Enrollment::whereHas('user', function($query) {
+        $enrollments = Enrollment::whereHas('user', function ($query) {
                 $query->whereNull('deleted_at');
             })
-            ->whereHas('course', function($query) {
+            ->whereHas('course', function ($query) {
                 $query->whereNull('deleted_at');
             })
             ->with(['user', 'course'])
-            ->get();
+            ->get()
+            ->sortBy(fn ($e) => mb_strtolower($e->user->surname . ' ' . $e->user->name))
+            ->values();
 
         $instructors = User::where('role', 'instructor')->orderBy('surname')->get();
 
@@ -89,18 +90,20 @@ class ExamController extends Controller
         return view('admin.exams.show', compact('exam'));
     }
 
-    public function edit(Exam $exam): View
+  public function edit(Exam $exam): View
     {
-        $enrollments = Enrollment::where(function($q) {
-                $q->whereHas('user', function($query) {
+        $enrollments = Enrollment::where(function ($q) {
+                $q->whereHas('user', function ($query) {
                     $query->whereNull('deleted_at');
-                })->whereHas('course', function($query) {
+                })->whereHas('course', function ($query) {
                     $query->whereNull('deleted_at');
                 });
             })
             ->orWhere('id', $exam->enrollment_id)
             ->with(['user', 'course'])
-            ->get();
+            ->get()
+            ->sortBy(fn ($e) => mb_strtolower($e->user->surname . ' ' . $e->user->name))
+            ->values();
 
         $instructors = User::where('role', 'instructor')->orderBy('surname')->get();
 

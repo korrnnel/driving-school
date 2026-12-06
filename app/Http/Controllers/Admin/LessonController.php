@@ -60,18 +60,20 @@ class LessonController extends Controller
 
         return view('admin.lessons.index', compact('lessons', 'instructors', 'search', 'instructorId', 'status', 'date'));
     }
-    public function create(): View
+  public function create(): View
     {
-        $enrollments = Enrollment::where(function($q) {
-                $q->whereHas('user', function($query) {
+        $enrollments = Enrollment::where(function ($q) {
+                $q->whereHas('user', function ($query) {
                     $query->whereNull('deleted_at');
-                })->whereHas('course', function($query) {
+                })->whereHas('course', function ($query) {
                     $query->whereNull('deleted_at');
                 });
             })
             ->with(['user', 'course'])
             ->where('status', 'in_progress')
-            ->get();
+            ->get()
+            ->sortBy(fn ($e) => mb_strtolower($e->user->surname . ' ' . $e->user->name))
+            ->values();
 
         $instructors = User::where('role', 'instructor')->with('assignedVehicle')->orderBy('surname')->get();
         $vehicles = Vehicle::orderBy('brand')->get();
@@ -99,18 +101,20 @@ class LessonController extends Controller
         return view('admin.lessons.show', compact('lesson'));
     }
 
-    public function edit(Lesson $lesson): View
+   public function edit(Lesson $lesson): View
     {
-        $enrollments = Enrollment::where(function($q) {
-                $q->whereHas('user', function($query) {
+        $enrollments = Enrollment::where(function ($q) {
+                $q->whereHas('user', function ($query) {
                     $query->whereNull('deleted_at');
-                })->whereHas('course', function($query) {
+                })->whereHas('course', function ($query) {
                     $query->whereNull('deleted_at');
                 });
             })
             ->orWhere('id', $lesson->enrollment_id)
             ->with(['user', 'course'])
-            ->get();
+            ->get()
+            ->sortBy(fn ($e) => mb_strtolower($e->user->surname . ' ' . $e->user->name))
+            ->values();
 
         $instructors = User::where('role', 'instructor')->with('assignedVehicle')->orderBy('surname')->get();
         $vehicles = Vehicle::orderBy('brand')->get();
