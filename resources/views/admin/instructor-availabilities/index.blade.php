@@ -17,26 +17,30 @@
 
     <div class="card shadow-sm mb-3">
         <div class="card-body">
-            <form action="{{ route('admin.instructor-availabilities.index') }}" method="GET" class="row g-2 align-items-end">
+            <form action="{{ route('admin.instructor-availabilities.index') }}" method="GET"
+                class="row g-2 align-items-end">
                 <div class="col-md-5">
                     <label for="instructor_id" class="form-label small text-muted mb-1">Instruktor</label>
                     <select class="form-select form-select-sm" id="instructor_id" name="instructor_id">
                         <option value="">Wszyscy instruktorzy</option>
-                        @foreach($instructors as $instructor)
-                            <option value="{{ $instructor->id }}" {{ $instructorId === $instructor->id ? 'selected' : '' }}>
-                                {{ $instructor->surname }} {{ $instructor->name }}
+                        @foreach ($instructors as $instructor)
+                            <option value="{{ $instructor->id }}"
+                                {{ $instructorId === $instructor->id ? 'selected' : '' }}>
+                                {{ $instructor->surname }} {{ $instructor->name }} ({{ $instructor->email }})
                             </option>
                         @endforeach
                     </select>
                 </div>
                 <div class="col-md-3">
                     <label for="date" class="form-label small text-muted mb-1">Data</label>
-                    <input type="date" class="form-control form-control-sm" id="date" name="date" value="{{ $date }}">
+                    <input type="date" class="form-control form-control-sm" id="date" name="date"
+                        value="{{ $date }}">
                 </div>
                 <div class="col-md-4 d-flex gap-2">
                     <button type="submit" class="btn btn-primary btn-sm">Filtruj</button>
-                    @if($instructorId || $date)
-                        <a href="{{ route('admin.instructor-availabilities.index') }}" class="btn btn-outline-secondary btn-sm">Wyczyść</a>
+                    @if ($instructorId || $date)
+                        <a href="{{ route('admin.instructor-availabilities.index') }}"
+                            class="btn btn-outline-secondary btn-sm">Wyczyść</a>
                     @endif
                 </div>
             </form>
@@ -58,13 +62,19 @@
                     <tbody>
                         @forelse ($availabilities as $availability)
                             <tr>
-                                <td><strong>{{ $availability->instructor->name }} {{ $availability->instructor->surname }}</strong></td>
+                                <td><strong>{{ $availability->instructor->name }}
+                                        {{ $availability->instructor->surname }}</strong></td>
                                 <td>{{ \Carbon\Carbon::parse($availability->date)->format('d.m.Y') }}</td>
-                                <td>{{ \Carbon\Carbon::parse($availability->start_time)->format('H:i') }} - {{ \Carbon\Carbon::parse($availability->end_time)->format('H:i') }}</td>
+                                <td>{{ \Carbon\Carbon::parse($availability->start_time)->format('H:i') }} -
+                                    {{ \Carbon\Carbon::parse($availability->end_time)->format('H:i') }}</td>
                                 <td class="text-end">
-                                    <a href="{{ route('admin.instructor-availabilities.edit', $availability) }}" class="btn btn-sm btn-outline-primary">Edytuj</a>
+                                    <a href="{{ route('admin.instructor-availabilities.edit', $availability) }}"
+                                        class="btn btn-sm btn-outline-primary">Edytuj</a>
 
-                                    <form action="{{ route('admin.instructor-availabilities.destroy', $availability) }}" method="POST" class="d-inline-block" onsubmit="return confirm('Czy na pewno chcesz usunąć ten wpis z grafiku?');">
+                                    <form
+                                        action="{{ route('admin.instructor-availabilities.destroy', $availability) }}"
+                                        method="POST" class="d-inline-block"
+                                        onsubmit="return confirm('Czy na pewno chcesz usunąć ten wpis z grafiku?');">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-outline-danger">Usuń</button>
@@ -73,7 +83,8 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="text-center py-4">Brak wpisów w grafiku spełniających kryteria.</td>
+                                <td colspan="4" class="text-center py-4">Brak wpisów w grafiku spełniających
+                                    kryteria.</td>
                             </tr>
                         @endforelse
                     </tbody>

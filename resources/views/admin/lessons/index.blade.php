@@ -20,15 +20,17 @@
             <form action="{{ route('admin.lessons.index') }}" method="GET" class="row g-2 align-items-end">
                 <div class="col-md-3">
                     <label for="search" class="form-label small text-muted mb-1">Szukaj (kursant lub pojazd)</label>
-                    <input type="text" class="form-control form-control-sm" id="search" name="search" value="{{ $search }}" placeholder="Nazwisko lub tablica...">
+                    <input type="text" class="form-control form-control-sm" id="search" name="search"
+                        value="{{ $search }}" placeholder="Nazwisko lub tablica...">
                 </div>
                 <div class="col-md-3">
                     <label for="instructor_id" class="form-label small text-muted mb-1">Instruktor</label>
                     <select class="form-select form-select-sm" id="instructor_id" name="instructor_id">
                         <option value="">Wszyscy instruktorzy</option>
-                        @foreach($instructors as $instructor)
-                            <option value="{{ $instructor->id }}" {{ $instructorId === $instructor->id ? 'selected' : '' }}>
-                                {{ $instructor->surname }} {{ $instructor->name }}
+                        @foreach ($instructors as $instructor)
+                            <option value="{{ $instructor->id }}"
+                                {{ $instructorId === $instructor->id ? 'selected' : '' }}>
+                                {{ $instructor->surname }} {{ $instructor->name }} ({{ $instructor->email }})
                             </option>
                         @endforeach
                     </select>
@@ -45,12 +47,14 @@
                 </div>
                 <div class="col-md-2">
                     <label for="date" class="form-label small text-muted mb-1">Data</label>
-                    <input type="date" class="form-control form-control-sm" id="date" name="date" value="{{ $date }}">
+                    <input type="date" class="form-control form-control-sm" id="date" name="date"
+                        value="{{ $date }}">
                 </div>
                 <div class="col-md-2 d-flex gap-2">
                     <button type="submit" class="btn btn-primary btn-sm">Filtruj</button>
-                    @if($search !== '' || $instructorId || $status || $date)
-                        <a href="{{ route('admin.lessons.index') }}" class="btn btn-outline-secondary btn-sm">Wyczyść</a>
+                    @if ($search !== '' || $instructorId || $status || $date)
+                        <a href="{{ route('admin.lessons.index') }}"
+                            class="btn btn-outline-secondary btn-sm">Wyczyść</a>
                     @endif
                 </div>
             </form>
@@ -76,18 +80,21 @@
                             <tr>
                                 <td>
                                     <strong>{{ \Carbon\Carbon::parse($lesson->date)->format('d.m.Y') }}</strong><br>
-                                    <small class="text-muted">{{ \Carbon\Carbon::parse($lesson->start_time)->format('H:i') }} - {{ \Carbon\Carbon::parse($lesson->end_time)->format('H:i') }}</small>
+                                    <small
+                                        class="text-muted">{{ \Carbon\Carbon::parse($lesson->start_time)->format('H:i') }}
+                                        - {{ \Carbon\Carbon::parse($lesson->end_time)->format('H:i') }}</small>
                                 </td>
                                 <td>
                                     {{ $lesson->enrollment->user->name }} {{ $lesson->enrollment->user->surname }}
-                                    @if($lesson->is_additional_hour)
+                                    @if ($lesson->is_additional_hour)
                                         <span class="badge bg-info text-dark ms-1">Dodatkowa</span>
                                     @endif
                                 </td>
                                 <td>{{ $lesson->instructor->name }} {{ $lesson->instructor->surname }}</td>
-                                <td><span class="font-monospace">{{ $lesson->vehicle->registration_number }}</span></td>
+                                <td><span class="font-monospace">{{ $lesson->vehicle->registration_number }}</span>
+                                </td>
                                 <td>
-                                    @if($lesson->status === 'scheduled')
+                                    @if ($lesson->status === 'scheduled')
                                         <span class="badge bg-primary">Zaplanowana</span>
                                     @elseif($lesson->status === 'completed')
                                         <span class="badge bg-success">Zakończona</span>
@@ -98,9 +105,12 @@
                                     @endif
                                 </td>
                                 <td class="text-end">
-                                    <a href="{{ route('admin.lessons.edit', $lesson) }}" class="btn btn-sm btn-outline-primary">Edytuj / Oceń</a>
+                                    <a href="{{ route('admin.lessons.edit', $lesson) }}"
+                                        class="btn btn-sm btn-outline-primary">Edytuj / Oceń</a>
 
-                                    <form action="{{ route('admin.lessons.destroy', $lesson) }}" method="POST" class="d-inline-block" onsubmit="return confirm('Czy na pewno chcesz usunąć tę jazdę?');">
+                                    <form action="{{ route('admin.lessons.destroy', $lesson) }}" method="POST"
+                                        class="d-inline-block"
+                                        onsubmit="return confirm('Czy na pewno chcesz usunąć tę jazdę?');">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-outline-danger">Usuń</button>
