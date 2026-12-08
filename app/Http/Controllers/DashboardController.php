@@ -15,8 +15,7 @@ class DashboardController extends Controller
 {
     public function index(CohortAnalysisService $analysisService): View
     {
-        /** @var User $user */
-        $user = Auth::user();
+        $user = User::findOrFail(Auth::id());
 
         if ($user->role === 'admin') {
             $activeStudents = User::where('role', 'student')
@@ -63,6 +62,57 @@ class DashboardController extends Controller
 
             $uniqueStudents = Lesson::where('instructor_id', $user->id)->distinct('booked_by_id')->count('booked_by_id');
 
+            $scheduledLessons = Lesson::with(['enrollment.user', 'enrollment.course', 'vehicle'])
+                ->where('instructor_id', $user->id)
+                ->where('status', 'scheduled')
+                ->orderBy('date', 'asc')
+                ->orderBy('start_time', 'asc')
+                ->get();
+
+            $now = Carbon::now();
+            $currentLesson = null;
+            $pendingEvaluationAll = collect();
+            $upcomingAll = collect();
+
+            foreach ($scheduledLessons as $lesson) {
+                $dateStr = $lesson->date->format('Y-m-d');
+                $startDt = Carbon::parse($dateStr . ' ' . $lesson->start_time);
+                $endDt = Carbon::parse($dateStr . ' ' . $lesson->end_time);
+
+                if ($now->betweenIncluded($startDt, $endDt) && $currentLesson === null) {
+                    $currentLesson = $lesson;
+                } elseif ($endDt->lt($now)) {
+                    $pendingEvaluationAll->push($lesson);
+                } else {
+                    $upcomingAll->push($lesson);
+                }
+            }
+
+            $pendingEvaluationLessons = $pendingEvaluationAll->reverse()->values()->take(5);
+            $pendingEvaluationExtraCount = max(0, $pendingEvaluationAll->count() - 5);
+
+            $todayStr = Carbon::today()->toDateString();
+            $tomorrowStr = Carbon::tomorrow()->toDateString();
+
+            $upcomingLessons = $upcomingAll->take(5)->values()->map(function ($lesson) use ($todayStr, $tomorrowStr) {
+                $dStr = $lesson->date->format('Y-m-d');
+                $dayLabel = $dStr === $todayStr ? 'Dzisiaj' : ($dStr === $tomorrowStr ? 'Jutro' : null);
+
+                return [
+                    'lesson' => $lesson,
+                    'day_label' => $dayLabel,
+                ];
+            });
+
+            $recentLessons = Lesson::with(['enrollment.user', 'enrollment.course'])
+                ->where('instructor_id', $user->id)
+                ->whereIn('status', ['completed', 'no_show'])
+                ->orderBy('date', 'desc')
+                ->orderBy('start_time', 'desc')
+                ->take(5)
+                ->get();
+
+
             $statusCounts = [
                 'Zakończone' => Lesson::where('instructor_id', $user->id)->where('status', 'completed')->count(),
                 'Zaplanowane' => Lesson::where('instructor_id', $user->id)->where('status', 'scheduled')->count(),
@@ -86,6 +136,8 @@ class DashboardController extends Controller
 
             return view('instructor.dashboard', compact(
                 'todayLessons', 'monthLessons', 'uniqueStudents',
+                'currentLesson', 'pendingEvaluationLessons', 'pendingEvaluationExtraCount',
+                'upcomingLessons', 'recentLessons',
                 'instructorStatusesLabels', 'instructorStatusesData',
                 'instructorDatesJson', 'instructorLessonsJson'
             ));

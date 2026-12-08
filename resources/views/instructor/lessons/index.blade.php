@@ -22,7 +22,8 @@
             <form action="{{ route('instructor.lessons.index') }}" method="GET" class="row g-2 align-items-end">
                 <div class="col-md-4">
                     <label for="search" class="form-label small text-muted mb-1">Szukaj kursanta</label>
-                    <input type="text" class="form-control form-control-sm" id="search" name="search" value="{{ $search }}" placeholder="Imię lub nazwisko...">
+                    <input type="text" class="form-control form-control-sm" id="search" name="search"
+                        value="{{ $search }}" placeholder="Imię lub nazwisko...">
                 </div>
                 <div class="col-md-3">
                     <label for="status" class="form-label small text-muted mb-1">Status</label>
@@ -36,12 +37,14 @@
                 </div>
                 <div class="col-md-2">
                     <label for="date" class="form-label small text-muted mb-1">Data</label>
-                    <input type="date" class="form-control form-control-sm" id="date" name="date" value="{{ $date }}">
+                    <input type="date" class="form-control form-control-sm" id="date" name="date"
+                        value="{{ $date }}">
                 </div>
                 <div class="col-md-3 d-flex gap-2">
                     <button type="submit" class="btn btn-primary btn-sm">Filtruj</button>
-                    @if($search !== '' || $status || $date)
-                        <a href="{{ route('instructor.lessons.index') }}" class="btn btn-outline-secondary btn-sm">Wyczyść</a>
+                    @if ($search !== '' || $status || $date)
+                        <a href="{{ route('instructor.lessons.index') }}"
+                            class="btn btn-outline-secondary btn-sm">Wyczyść</a>
                     @endif
                 </div>
             </form>
@@ -65,16 +68,20 @@
                             <tr>
                                 <td>
                                     <strong>{{ \Carbon\Carbon::parse($lesson->date)->format('d.m.Y') }}</strong><br>
-                                    <small class="text-muted">{{ \Carbon\Carbon::parse($lesson->start_time)->format('H:i') }} - {{ \Carbon\Carbon::parse($lesson->end_time)->format('H:i') }}</small>
+                                    <small
+                                        class="text-muted">{{ \Carbon\Carbon::parse($lesson->start_time)->format('H:i') }}
+                                        - {{ \Carbon\Carbon::parse($lesson->end_time)->format('H:i') }}</small>
                                 </td>
                                 <td>
-                                    <div>{{ $lesson->enrollment->user->name }} {{ $lesson->enrollment->user->surname }}</div>
+                                    <div>{{ $lesson->enrollment->user->name }}
+                                        {{ $lesson->enrollment->user->surname }}</div>
                                     <small class="text-muted">
-                                        <a href="tel:{{ $lesson->enrollment->user->phone }}" class="text-muted text-decoration-none">{{ $lesson->enrollment->user->phone }}</a>
+                                        <a href="tel:{{ $lesson->enrollment->user->phone }}"
+                                            class="text-muted text-decoration-none">{{ $lesson->enrollment->user->phone }}</a>
                                     </small>
                                 </td>
                                 <td>
-                                    @if($lesson->status === 'scheduled')
+                                    @if ($lesson->status === 'scheduled')
                                         <span class="badge bg-primary">Zaplanowana</span>
                                     @elseif($lesson->status === 'completed')
                                         <span class="badge bg-success">Zakończona</span>
@@ -85,10 +92,13 @@
                                     @endif
                                 </td>
                                 <td class="text-end">
-                                    @if(!$lesson->can_evaluate)
+                                    @if ($lesson->status === 'cancelled')
+                                        <span class="text-muted small px-2">-</span>
+                                    @elseif(!$lesson->can_evaluate)
                                         <span class="text-muted small px-2">Dostępne po rozpoczęciu</span>
                                     @else
-                                        <a href="{{ route('instructor.lessons.evaluate', $lesson) }}" class="btn btn-sm btn-primary">
+                                        <a href="{{ route('instructor.lessons.evaluate', $lesson) }}"
+                                            class="btn btn-sm btn-primary">
                                             {{ $lesson->status === 'scheduled' ? 'Zakończ i oceń' : 'Podgląd / Edytuj' }}
                                         </a>
                                     @endif

@@ -3,17 +3,17 @@
 namespace App\Http\Controllers\Instructor;
 
 use App\Http\Controllers\Controller;
-use App\Models\Lesson;
 use App\Http\Requests\Instructor\UpdateEvaluationRequest;
+use App\Models\Lesson;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
-use Illuminate\Http\Request;
 
 class LessonController extends Controller
 {
-   public function index(Request $request): View
+    public function index(Request $request): View
     {
         $search = trim((string) $request->query('search', ''));
         $status = in_array($request->query('status'), ['scheduled', 'completed', 'no_show', 'cancelled'], true)
@@ -46,7 +46,7 @@ class LessonController extends Controller
 
         $lessons->getCollection()->transform(function ($lesson) {
             $lessonStart = Carbon::parse($lesson->date->format('Y-m-d') . ' ' . $lesson->start_time);
-            $lesson->can_evaluate = !(now()->lt($lessonStart) && $lesson->status === 'scheduled');
+            $lesson->can_evaluate = $lesson->status !== 'cancelled' && !(now()->lt($lessonStart) && $lesson->status === 'scheduled');
             return $lesson;
         });
 
@@ -57,6 +57,11 @@ class LessonController extends Controller
     {
         if ($lesson->instructor_id !== Auth::id()) {
             abort(403);
+        }
+
+        if ($lesson->status === 'cancelled') {
+            return redirect()->route('instructor.lessons.index')
+                ->with('error', 'Nie możesz edytować odwołanej jazdy.');
         }
 
         $lessonStartTime = Carbon::parse($lesson->date->format('Y-m-d') . ' ' . $lesson->start_time);

@@ -7,12 +7,12 @@ use Illuminate\Support\Facades\Auth;
 
 class UpdateEvaluationRequest extends FormRequest
 {
-    public function authorize(): bool
+   public function authorize(): bool
     {
-        // Instruktor może oceniać tylko SWOJE jazdy
         $lesson = $this->route('lesson');
-        return $lesson && $lesson->instructor_id === Auth::id();
+        return $lesson && $lesson->instructor_id === Auth::id() && $lesson->status !== 'cancelled';
     }
+
 
     public function rules(): array
     {
