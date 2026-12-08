@@ -3,12 +3,13 @@
         <h2 class="h4 mb-0">Karta przebiegu jazdy</h2>
     </x-slot>
 
-    <div class="card shadow-sm max-w-2xl mx-auto mb-4">
+  <div class="card shadow-sm max-w-2xl mx-auto mb-4">
         <div class="card-body bg-light">
             <h5 class="mb-1">{{ $lesson->enrollment->user->name }} {{ $lesson->enrollment->user->surname }}</h5>
             <div class="text-muted small">
                 Data: {{ \Carbon\Carbon::parse($lesson->date)->format('d.m.Y') }} |
-                Czas: {{ \Carbon\Carbon::parse($lesson->start_time)->format('H:i') }} - {{ \Carbon\Carbon::parse($lesson->end_time)->format('H:i') }}
+                Czas: {{ \Carbon\Carbon::parse($lesson->start_time)->format('H:i') }} - {{ \Carbon\Carbon::parse($lesson->end_time)->format('H:i') }} |
+                Tel: <a href="tel:{{ $lesson->enrollment->user->phone }}" class="text-muted text-decoration-none">{{ $lesson->enrollment->user->phone }}</a>
             </div>
         </div>
     </div>

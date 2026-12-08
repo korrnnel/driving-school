@@ -68,7 +68,10 @@
                                     <small class="text-muted">{{ \Carbon\Carbon::parse($lesson->start_time)->format('H:i') }} - {{ \Carbon\Carbon::parse($lesson->end_time)->format('H:i') }}</small>
                                 </td>
                                 <td>
-                                    {{ $lesson->enrollment->user->name }} {{ $lesson->enrollment->user->surname }}
+                                    <div>{{ $lesson->enrollment->user->name }} {{ $lesson->enrollment->user->surname }}</div>
+                                    <small class="text-muted">
+                                        <a href="tel:{{ $lesson->enrollment->user->phone }}" class="text-muted text-decoration-none">{{ $lesson->enrollment->user->phone }}</a>
+                                    </small>
                                 </td>
                                 <td>
                                     @if($lesson->status === 'scheduled')
