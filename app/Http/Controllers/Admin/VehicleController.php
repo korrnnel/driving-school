@@ -23,11 +23,14 @@ class VehicleController extends Controller
         $query = Vehicle::query();
 
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('brand', 'like', "%{$search}%")
-                  ->orWhere('model', 'like', "%{$search}%")
-                  ->orWhere('registration_number', 'like', "%{$search}%");
-            });
+            $terms = array_filter(preg_split('/\s+/', $search));
+            foreach ($terms as $term) {
+                $query->where(function ($q) use ($term) {
+                    $q->where('brand', 'like', "%{$term}%")
+                      ->orWhere('model', 'like', "%{$term}%")
+                      ->orWhere('registration_number', 'like', "%{$term}%");
+                });
+            }
         }
 
         if ($category) {

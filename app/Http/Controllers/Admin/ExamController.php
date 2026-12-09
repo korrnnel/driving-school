@@ -29,10 +29,15 @@ class ExamController extends Controller
 
         $query = Exam::with(['enrollment.user', 'enrollment.course', 'instructor']);
 
-        if ($search !== '') {
-            $query->whereHas('enrollment.user', function ($uq) use ($search) {
-                $uq->where('name', 'like', "%{$search}%")
-                   ->orWhere('surname', 'like', "%{$search}%");
+       if ($search !== '') {
+            $terms = array_filter(preg_split('/\s+/', $search));
+            $query->whereHas('enrollment.user', function ($uq) use ($terms) {
+                foreach ($terms as $term) {
+                    $uq->where(function ($sub) use ($term) {
+                        $sub->where('name', 'like', "%{$term}%")
+                            ->orWhere('surname', 'like', "%{$term}%");
+                    });
+                }
             });
         }
 

@@ -49,14 +49,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function renderList(filterText) {
             listContainer.innerHTML = '';
-            const query = filterText.trim().toLowerCase();
+            const terms = filterText.trim().toLowerCase().split(/\s+/).filter(Boolean);
             let visibleCount = 0;
 
             optionsData.forEach(function (item) {
-                if (item.value === '' && query !== '') {
+                if (item.value === '' && terms.length > 0) {
                     return;
                 }
-                if (query === '' || item.text.toLowerCase().includes(query)) {
+                const haystack = item.text.toLowerCase();
+                const matches = terms.length === 0 || terms.every(function (term) {
+                    return haystack.includes(term);
+                });
+
+                if (matches) {
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = 'dropdown-item rounded py-1 text-wrap';

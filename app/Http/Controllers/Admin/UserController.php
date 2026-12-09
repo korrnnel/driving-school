@@ -23,13 +23,16 @@ class UserController extends Controller
 
         $query = User::with('assignedVehicle');
 
-        if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('surname', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('phone', 'like', "%{$search}%");
-            });
+       if ($search !== '') {
+            $terms = array_filter(preg_split('/\s+/', $search));
+            foreach ($terms as $term) {
+                $query->where(function ($q) use ($term) {
+                    $q->where('name', 'like', "%{$term}%")
+                      ->orWhere('surname', 'like', "%{$term}%")
+                      ->orWhere('email', 'like', "%{$term}%")
+                      ->orWhere('phone', 'like', "%{$term}%");
+                });
+            }
         }
 
         if ($role) {

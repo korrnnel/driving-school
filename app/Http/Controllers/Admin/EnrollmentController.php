@@ -32,13 +32,16 @@ class EnrollmentController extends Controller
         }
 
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('pkk_number', 'like', "%{$search}%")
-                  ->orWhereHas('user', function ($uq) use ($search) {
-                      $uq->where('name', 'like', "%{$search}%")
-                         ->orWhere('surname', 'like', "%{$search}%");
-                  });
-            });
+            $terms = array_filter(preg_split('/\s+/', $search));
+            foreach ($terms as $term) {
+                $query->where(function ($q) use ($term) {
+                    $q->where('pkk_number', 'like', "%{$term}%")
+                      ->orWhereHas('user', function ($uq) use ($term) {
+                          $uq->where('name', 'like', "%{$term}%")
+                             ->orWhere('surname', 'like', "%{$term}%");
+                      });
+                });
+            }
         }
 
         if ($category) {

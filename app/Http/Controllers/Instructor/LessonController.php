@@ -25,9 +25,14 @@ class LessonController extends Controller
             ->where('instructor_id', Auth::id());
 
         if ($search !== '') {
-            $query->whereHas('enrollment.user', function ($uq) use ($search) {
-                $uq->where('name', 'like', "%{$search}%")
-                    ->orWhere('surname', 'like', "%{$search}%");
+            $terms = array_filter(preg_split('/\s+/', $search));
+            $query->whereHas('enrollment.user', function ($uq) use ($terms) {
+                foreach ($terms as $term) {
+                    $uq->where(function ($sub) use ($term) {
+                        $sub->where('name', 'like', "%{$term}%")
+                            ->orWhere('surname', 'like', "%{$term}%");
+                    });
+                }
             });
         }
 
