@@ -7,12 +7,25 @@ use Illuminate\Support\Facades\Auth;
 
 class UpdateEvaluationRequest extends FormRequest
 {
-   public function authorize(): bool
+    public function authorize(): bool
     {
         $lesson = $this->route('lesson');
         return $lesson && $lesson->instructor_id === Auth::id() && $lesson->status !== 'cancelled';
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->input('status') !== 'completed') {
+            $this->merge([
+                'tasks_planned_count' => 0,
+                'tasks_completed_count' => 0,
+                'interventions_count' => 0,
+                'critical_mistakes_count' => 0,
+                'minor_mistakes_count' => 0,
+                'instructor_notes' => null,
+            ]);
+        }
+    }
 
     public function rules(): array
     {

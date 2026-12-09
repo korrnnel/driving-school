@@ -19,13 +19,16 @@ class UpdateLessonRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $isCompleted = $this->input('status') === 'completed';
+
         $this->merge([
             'is_additional_hour' => $this->has('is_additional_hour'),
-            'tasks_planned_count' => $this->input('tasks_planned_count', 0),
-            'tasks_completed_count' => $this->input('tasks_completed_count', 0),
-            'interventions_count' => $this->input('interventions_count', 0),
-            'critical_mistakes_count' => $this->input('critical_mistakes_count', 0),
-            'minor_mistakes_count' => $this->input('minor_mistakes_count', 0),
+            'tasks_planned_count' => $isCompleted ? ($this->input('tasks_planned_count') ?? 0) : 0,
+            'tasks_completed_count' => $isCompleted ? ($this->input('tasks_completed_count') ?? 0) : 0,
+            'interventions_count' => $isCompleted ? ($this->input('interventions_count') ?? 0) : 0,
+            'critical_mistakes_count' => $isCompleted ? ($this->input('critical_mistakes_count') ?? 0) : 0,
+            'minor_mistakes_count' => $isCompleted ? ($this->input('minor_mistakes_count') ?? 0) : 0,
+            'instructor_notes' => $isCompleted ? $this->input('instructor_notes') : null,
         ]);
     }
 
@@ -41,7 +44,7 @@ class UpdateLessonRequest extends FormRequest
             'status' => ['required', 'in:scheduled,completed,no_show,cancelled'],
             'is_additional_hour' => ['boolean'],
             'tasks_planned_count' => ['integer', 'min:0'],
-            'tasks_completed_count' => ['integer', 'min:0'],
+            'tasks_completed_count' => ['integer', 'min:0', 'lte:tasks_planned_count'],
             'interventions_count' => ['integer', 'min:0'],
             'critical_mistakes_count' => ['integer', 'min:0'],
             'minor_mistakes_count' => ['integer', 'min:0'],
@@ -135,6 +138,7 @@ if ($this->start_time && $this->end_time && $this->date && $this->enrollment_id)
     {
         return [
             'end_time.after' => 'Czas zakończenia jazdy musi być późniejszy niż czas rozpoczęcia.',
+            'tasks_completed_count.lte' => 'Liczba zrealizowanych zadań nie może być większa niż zaplanowanych.',
         ];
     }
 }

@@ -137,7 +137,7 @@
                     </div>
                 </div>
 
-                <div class="mb-4">
+                <div id="evaluation-section" class="mb-4">
                     <h5 class="mb-3 text-success">Ocena jazdy kursanta</h5>
                     <div class="form-text mb-3">Ta sekcja powinna być wypełniana przez instruktora po zakończonej
                         jeździe. Służy do monitorowania postępów i analizy.</div>
@@ -221,10 +221,12 @@
         </div>
     </div>
 
-    <script>
+   <script>
         document.addEventListener('DOMContentLoaded', function() {
             const instructorSelect = document.getElementById('instructor_id');
             const vehicleSelect = document.getElementById('vehicle_id');
+            const statusSelect = document.getElementById('status');
+            const evaluationSection = document.getElementById('evaluation-section');
 
             instructorSelect.addEventListener('change', function() {
                 const selectedOption = this.options[this.selectedIndex];
@@ -234,6 +236,17 @@
                     vehicleSelect.value = vehicleId;
                 }
             });
+
+            function toggleEvaluationSection() {
+                if (statusSelect.value === 'completed') {
+                    evaluationSection.style.display = 'block';
+                } else {
+                    evaluationSection.style.display = 'none';
+                }
+            }
+
+            statusSelect.addEventListener('change', toggleEvaluationSection);
+            toggleEvaluationSection();
         });
     </script>
 </x-app-layout>

@@ -17,10 +17,18 @@ class StoreLessonRequest extends FormRequest
         return true;
     }
 
-    protected function prepareForValidation(): void
+   protected function prepareForValidation(): void
     {
+        $isCompleted = $this->input('status') === 'completed';
+
         $this->merge([
             'is_additional_hour' => $this->has('is_additional_hour'),
+            'tasks_planned_count' => $isCompleted ? ($this->input('tasks_planned_count') ?? 0) : 0,
+            'tasks_completed_count' => $isCompleted ? ($this->input('tasks_completed_count') ?? 0) : 0,
+            'interventions_count' => $isCompleted ? ($this->input('interventions_count') ?? 0) : 0,
+            'critical_mistakes_count' => $isCompleted ? ($this->input('critical_mistakes_count') ?? 0) : 0,
+            'minor_mistakes_count' => $isCompleted ? ($this->input('minor_mistakes_count') ?? 0) : 0,
+            'instructor_notes' => $isCompleted ? $this->input('instructor_notes') : null,
         ]);
     }
 
@@ -35,6 +43,12 @@ class StoreLessonRequest extends FormRequest
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
             'status' => ['required', 'in:scheduled,completed,no_show,cancelled'],
             'is_additional_hour' => ['boolean'],
+            'tasks_planned_count' => ['integer', 'min:0'],
+            'tasks_completed_count' => ['integer', 'min:0', 'lte:tasks_planned_count'],
+            'interventions_count' => ['integer', 'min:0'],
+            'critical_mistakes_count' => ['integer', 'min:0'],
+            'minor_mistakes_count' => ['integer', 'min:0'],
+            'instructor_notes' => ['nullable', 'string', 'max:1000'],
         ];
     }
 
@@ -118,6 +132,7 @@ class StoreLessonRequest extends FormRequest
     {
         return [
             'end_time.after' => 'Czas zakończenia jazdy musi być późniejszy niż czas rozpoczęcia.',
+            'tasks_completed_count.lte' => 'Liczba zrealizowanych zadań nie może być większa niż zaplanowanych.',
         ];
     }
 }
