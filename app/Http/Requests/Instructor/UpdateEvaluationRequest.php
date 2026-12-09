@@ -10,7 +10,10 @@ class UpdateEvaluationRequest extends FormRequest
     public function authorize(): bool
     {
         $lesson = $this->route('lesson');
-        return $lesson && $lesson->instructor_id === Auth::id() && $lesson->status !== 'cancelled';
+        return $lesson
+            && $lesson->instructor_id === Auth::id()
+            && $lesson->status !== 'cancelled'
+            && $lesson->enrollment->status !== 'completed';
     }
 
     protected function prepareForValidation(): void

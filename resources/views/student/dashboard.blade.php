@@ -85,7 +85,7 @@
                         </div>
                     </div>
 
-                    @if($item['enrollment']->status === 'completed')
+                    @if($item['has_graduation_card'])
                         <div class="alert alert-success d-flex justify-content-between align-items-center flex-wrap gap-2 mb-0">
                             <div>
                                 <strong>Gratulacje!</strong> Ukończyłeś ten kurs. Sprawdź swoją Kartę Absolwenta i porównanie na tle grupy.

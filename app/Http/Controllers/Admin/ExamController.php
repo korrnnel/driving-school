@@ -74,6 +74,12 @@ class ExamController extends Controller
     {
         $data = $request->validated();
 
+        $enrollment = Enrollment::findOrFail($data['enrollment_id']);
+        if ($enrollment->status === 'completed') {
+            return redirect()->route('admin.exams.index')
+                ->with('error', 'Nie można dodawać egzaminów do ukończonego kursu. Aby nanieść korektę, najpierw zmień status zapisu na W trakcie.');
+        }
+
         if ($data['type'] === 'state' || $data['category'] === 'theory') {
             $data['instructor_id'] = null;
         }
@@ -84,14 +90,13 @@ class ExamController extends Controller
             ->with('success', 'Egzamin został pomyślnie dodany.');
     }
 
-    public function show(Exam $exam): View
+    public function edit(Exam $exam): View|RedirectResponse
     {
-        $exam->load(['enrollment.user', 'enrollment.course', 'instructor']);
-        return view('admin.exams.show', compact('exam'));
-    }
+        if ($exam->enrollment->status === 'completed') {
+            return redirect()->route('admin.exams.index')
+                ->with('error', 'Nie można edytować egzaminów dla ukończonego kursu. Aby nanieść korektę, najpierw zmień status zapisu na W trakcie.');
+        }
 
-  public function edit(Exam $exam): View
-    {
         $enrollments = Enrollment::where(function ($q) {
                 $q->whereHas('user', function ($query) {
                     $query->whereNull('deleted_at');
@@ -112,6 +117,11 @@ class ExamController extends Controller
 
     public function update(UpdateExamRequest $request, Exam $exam): RedirectResponse
     {
+        if ($exam->enrollment->status === 'completed') {
+            return redirect()->route('admin.exams.index')
+                ->with('error', 'Nie można edytować egzaminów dla ukończonego kursu. Aby nanieść korektę, najpierw zmień status zapisu na W trakcie.');
+        }
+
         $data = $request->validated();
 
         if ($data['type'] === 'state' || $data['category'] === 'theory') {
@@ -126,6 +136,11 @@ class ExamController extends Controller
 
     public function destroy(Exam $exam): RedirectResponse
     {
+        if ($exam->enrollment->status === 'completed') {
+            return redirect()->route('admin.exams.index')
+                ->with('error', 'Nie można usuwać egzaminów dla ukończonego kursu. Aby nanieść korektę, najpierw zmień status zapisu na W trakcie.');
+        }
+
         $exam->delete();
 
         return redirect()->route('admin.exams.index')

@@ -27,7 +27,7 @@ class LessonController extends Controller
         if ($search !== '') {
             $query->whereHas('enrollment.user', function ($uq) use ($search) {
                 $uq->where('name', 'like', "%{$search}%")
-                   ->orWhere('surname', 'like', "%{$search}%");
+                    ->orWhere('surname', 'like', "%{$search}%");
             });
         }
 
@@ -46,7 +46,9 @@ class LessonController extends Controller
 
         $lessons->getCollection()->transform(function ($lesson) {
             $lessonStart = Carbon::parse($lesson->date->format('Y-m-d') . ' ' . $lesson->start_time);
-            $lesson->can_evaluate = $lesson->status !== 'cancelled' && !(now()->lt($lessonStart) && $lesson->status === 'scheduled');
+            $lesson->can_evaluate = $lesson->status !== 'cancelled'
+                && $lesson->enrollment->status !== 'completed'
+                && !(now()->lt($lessonStart) && $lesson->status === 'scheduled');
             return $lesson;
         });
 
@@ -62,6 +64,11 @@ class LessonController extends Controller
         if ($lesson->status === 'cancelled') {
             return redirect()->route('instructor.lessons.index')
                 ->with('error', 'Nie możesz edytować odwołanej jazdy.');
+        }
+
+        if ($lesson->enrollment->status === 'completed') {
+            return redirect()->route('instructor.lessons.index')
+                ->with('error', 'Nie możesz edytować jazd dla ukończonego kursu.');
         }
 
         $lessonStartTime = Carbon::parse($lesson->date->format('Y-m-d') . ' ' . $lesson->start_time);

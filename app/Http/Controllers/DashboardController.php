@@ -143,9 +143,10 @@ class DashboardController extends Controller
             ));
         }
 
-        $enrollments = Enrollment::where('user_id', $user->id)
+       $enrollments = Enrollment::where('user_id', $user->id)
             ->with([
                 'course',
+                'exams',
                 'lessons' => fn ($q) => $q->with(['instructor', 'vehicle'])->orderBy('date', 'asc')->orderBy('start_time', 'asc'),
             ])
             ->latest('enrolled_at')
@@ -169,6 +170,7 @@ class DashboardController extends Controller
                 'required_hours' => $requiredHours,
                 'progress_percent' => $progressPercent,
                 'upcoming_lessons' => $upcomingLessons,
+                'has_graduation_card' => $analysisService->isEligibleForGraduationCard($enrollment),
             ];
         });
 

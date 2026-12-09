@@ -92,13 +92,14 @@
                                     @endif
                                 </td>
                                 <td class="text-end">
-                                    @if ($lesson->status === 'cancelled')
+                                    @if($lesson->status === 'cancelled')
                                         <span class="text-muted small px-2">-</span>
+                                    @elseif($lesson->enrollment->status === 'completed')
+                                        <span class="text-muted small px-2">Kurs ukończony</span>
                                     @elseif(!$lesson->can_evaluate)
                                         <span class="text-muted small px-2">Dostępne po rozpoczęciu</span>
                                     @else
-                                        <a href="{{ route('instructor.lessons.evaluate', $lesson) }}"
-                                            class="btn btn-sm btn-primary">
+                                        <a href="{{ route('instructor.lessons.evaluate', $lesson) }}" class="btn btn-sm btn-primary">
                                             {{ $lesson->status === 'scheduled' ? 'Zakończ i oceń' : 'Podgląd / Edytuj' }}
                                         </a>
                                     @endif

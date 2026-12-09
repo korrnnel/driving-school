@@ -163,7 +163,9 @@
                                 @else
                                     <span class="badge bg-warning text-dark">Nieobecność</span>
                                 @endif
-                                <a href="{{ route('instructor.lessons.evaluate', $lesson) }}" class="btn btn-sm btn-outline-primary">Edytuj</a>
+                                @if($lesson->enrollment->status !== 'completed')
+                                    <a href="{{ route('instructor.lessons.evaluate', $lesson) }}" class="btn btn-sm btn-outline-primary">Edytuj</a>
+                                @endif
                             </div>
                         </div>
                     @empty

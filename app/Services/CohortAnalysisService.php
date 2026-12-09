@@ -57,6 +57,32 @@ class CohortAnalysisService
         return round($totalMinutes / 60, 1);
     }
 
+    public function isEligibleForGraduationCard(Enrollment $enrollment): bool
+    {
+        if ($enrollment->status !== 'completed') {
+            return false;
+        }
+
+        $enrollment->loadMissing(['course', 'lessons', 'exams']);
+
+        if (!$enrollment->course) {
+            return false;
+        }
+
+        if ($this->getCompletedPracticeHours($enrollment) < $enrollment->course->required_practice_hours) {
+            return false;
+        }
+
+        $passedExams = $enrollment->exams->where('result', 'passed');
+
+        $hasInternalTheory = $passedExams->where('type', 'internal')->where('category', 'theory')->isNotEmpty();
+        $hasInternalPractice = $passedExams->where('type', 'internal')->where('category', 'practice')->isNotEmpty();
+        $hasStateTheory = $passedExams->where('type', 'state')->where('category', 'theory')->isNotEmpty();
+        $hasStatePractice = $passedExams->where('type', 'state')->where('category', 'practice')->isNotEmpty();
+
+        return $hasInternalTheory && $hasInternalPractice && $hasStateTheory && $hasStatePractice;
+    }
+
     public function getCohortAverage(Lesson $lesson): ?int
     {
         $lessonNumber = $this->getLessonNumber($lesson);
@@ -97,13 +123,11 @@ class CohortAnalysisService
 
     public function analyzeCompletedEnrollment(Enrollment $enrollment): ?array
     {
-        if ($enrollment->status !== 'completed') {
+        if (!$this->isEligibleForGraduationCard($enrollment)) {
             return null;
         }
 
-        $enrollment->loadMissing(['course', 'lessons', 'exams']);
         $course = $enrollment->course;
-
         $studentMetrics = $this->extractEnrollmentMetrics($enrollment);
 
         $cohortEnrollments = Enrollment::where('status', 'completed')
@@ -111,7 +135,7 @@ class CohortAnalysisService
                 $query->where('category', $course->category)
                       ->where('type', $course->type);
             })
-            ->with(['lessons', 'exams'])
+            ->with(['course', 'lessons', 'exams'])
             ->get();
 
         $durations = [];
@@ -122,6 +146,10 @@ class CohortAnalysisService
         $wordTotalWithExamsCount = 0;
 
         foreach ($cohortEnrollments as $cohortEnr) {
+            if (!$this->isEligibleForGraduationCard($cohortEnr)) {
+                continue;
+            }
+
             $metrics = $this->extractEnrollmentMetrics($cohortEnr);
 
             if ($metrics['duration_days'] !== null) {

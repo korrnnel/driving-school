@@ -15,6 +15,13 @@
         </div>
     @endif
 
+    @if (session('error'))
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+
     <div class="card shadow-sm mb-3">
         <div class="card-body">
             <form action="{{ route('admin.lessons.index') }}" method="GET" class="row g-2 align-items-end">

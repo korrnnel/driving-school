@@ -101,8 +101,13 @@ class LessonController extends Controller
         return view('admin.lessons.show', compact('lesson'));
     }
 
-   public function edit(Lesson $lesson): View
+   public function edit(Lesson $lesson): View|RedirectResponse
     {
+        if ($lesson->enrollment->status === 'completed') {
+            return redirect()->route('admin.lessons.index')
+                ->with('error', 'Nie można edytować jazd dla ukończonego kursu. Aby nanieść korektę, najpierw zmień status zapisu na W trakcie.');
+        }
+
         $enrollments = Enrollment::where(function ($q) {
                 $q->whereHas('user', function ($query) {
                     $query->whereNull('deleted_at');
@@ -124,6 +129,11 @@ class LessonController extends Controller
 
     public function update(UpdateLessonRequest $request, Lesson $lesson): RedirectResponse
     {
+        if ($lesson->enrollment->status === 'completed') {
+            return redirect()->route('admin.lessons.index')
+                ->with('error', 'Nie można edytować jazd dla ukończonego kursu. Aby nanieść korektę, najpierw zmień status zapisu na W trakcie.');
+        }
+
         $data = $request->validated();
 
         $enrollment = Enrollment::findOrFail($data['enrollment_id']);
@@ -137,6 +147,11 @@ class LessonController extends Controller
 
     public function destroy(Lesson $lesson): RedirectResponse
     {
+        if ($lesson->enrollment->status === 'completed') {
+            return redirect()->route('admin.lessons.index')
+                ->with('error', 'Nie można usuwać jazd dla ukończonego kursu. Aby nanieść korektę, najpierw zmień status zapisu na W trakcie.');
+        }
+
         $lesson->delete();
 
         return redirect()->route('admin.lessons.index')
