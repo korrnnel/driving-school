@@ -221,9 +221,9 @@
                                     <td>{{ $exam->instructor ? $exam->instructor->name . ' ' . $exam->instructor->surname : '-' }}</td>
                                     <td>
                                         @if($exam->result === 'passed')
-                                            <span class="badge bg-success">Zdał(a)</span>
+                                            <span class="badge bg-success">Pozytywny</span>
                                         @else
-                                            <span class="badge bg-danger">Nie zdał(a)</span>
+                                            <span class="badge bg-danger">Negatywny</span>
                                         @endif
                                     </td>
                                 </tr>

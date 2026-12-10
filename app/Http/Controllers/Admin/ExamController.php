@@ -17,6 +17,7 @@ class ExamController extends Controller
    public function index(Request $request): View
     {
         $search = trim((string) $request->query('search', ''));
+        $instructorId = $request->filled('instructor_id') ? (int) $request->query('instructor_id') : null;
         $type = in_array($request->query('type'), ['internal', 'state'], true)
             ? $request->query('type')
             : null;
@@ -29,16 +30,23 @@ class ExamController extends Controller
 
         $query = Exam::with(['enrollment.user', 'enrollment.course', 'instructor']);
 
-       if ($search !== '') {
+        if ($search !== '') {
             $terms = array_filter(preg_split('/\s+/', $search));
-            $query->whereHas('enrollment.user', function ($uq) use ($terms) {
-                foreach ($terms as $term) {
-                    $uq->where(function ($sub) use ($term) {
-                        $sub->where('name', 'like', "%{$term}%")
-                            ->orWhere('surname', 'like', "%{$term}%");
+            foreach ($terms as $term) {
+                $query->where(function ($q) use ($term) {
+                    $q->whereHas('enrollment.user', function ($uq) use ($term) {
+                        $uq->where('name', 'like', "%{$term}%")
+                           ->orWhere('surname', 'like', "%{$term}%");
+                    })->orWhereHas('instructor', function ($iq) use ($term) {
+                        $iq->where('name', 'like', "%{$term}%")
+                           ->orWhere('surname', 'like', "%{$term}%");
                     });
-                }
-            });
+                });
+            }
+        }
+
+        if ($instructorId) {
+            $query->where('instructor_id', $instructorId);
         }
 
         if ($type) {
@@ -54,8 +62,9 @@ class ExamController extends Controller
         }
 
         $exams = $query->orderBy('date', 'desc')->paginate(15)->withQueryString();
+        $instructors = User::where('role', 'instructor')->orderBy('surname')->get();
 
-        return view('admin.exams.index', compact('exams', 'search', 'type', 'category', 'result'));
+        return view('admin.exams.index', compact('exams', 'instructors', 'search', 'instructorId', 'type', 'category', 'result'));
     }
   public function create(): View
     {

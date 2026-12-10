@@ -26,12 +26,15 @@ class LessonController extends Controller
 
         $query = Lesson::with(['enrollment.user', 'instructor', 'vehicle']);
 
-        if ($search !== '') {
+       if ($search !== '') {
             $terms = array_filter(preg_split('/\s+/', $search));
             foreach ($terms as $term) {
                 $query->where(function ($q) use ($term) {
                     $q->whereHas('enrollment.user', function ($uq) use ($term) {
                         $uq->where('name', 'like', "%{$term}%")
+                           ->orWhere('surname', 'like', "%{$term}%");
+                    })->orWhereHas('instructor', function ($iq) use ($term) {
+                        $iq->where('name', 'like', "%{$term}%")
                            ->orWhere('surname', 'like', "%{$term}%");
                     })->orWhereHas('vehicle', function ($vq) use ($term) {
                         $vq->where('registration_number', 'like', "%{$term}%")

@@ -26,9 +26,8 @@
         <div class="card-body">
             <form action="{{ route('admin.lessons.index') }}" method="GET" class="row g-2 align-items-end">
                 <div class="col-md-3">
-                    <label for="search" class="form-label small text-muted mb-1">Szukaj (kursant lub pojazd)</label>
-                    <input type="text" class="form-control form-control-sm" id="search" name="search"
-                        value="{{ $search }}" placeholder="Nazwisko lub tablica...">
+                    <label for="search" class="form-label small text-muted mb-1">Szukaj (kursant, instruktor, pojazd)</label>
+                    <input type="text" class="form-control form-control-sm" id="search" name="search" value="{{ $search }}" placeholder="Nazwisko lub tablica...">
                 </div>
                 <div class="col-md-3">
                     <label for="instructor_id" class="form-label small text-muted mb-1">Instruktor</label>

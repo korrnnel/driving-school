@@ -26,8 +26,19 @@
         <div class="card-body">
             <form action="{{ route('admin.exams.index') }}" method="GET" class="row g-2 align-items-end">
                 <div class="col-md-3">
-                    <label for="search" class="form-label small text-muted mb-1">Szukaj kursanta</label>
+                    <label for="search" class="form-label small text-muted mb-1">Szukaj (kursant lub egzaminator)</label>
                     <input type="text" class="form-control form-control-sm" id="search" name="search" value="{{ $search }}" placeholder="Imię lub nazwisko...">
+                </div>
+                <div class="col-md-3">
+                    <label for="instructor_id" class="form-label small text-muted mb-1">Egzaminator (Instruktor)</label>
+                    <select class="form-select form-select-sm" id="instructor_id" name="instructor_id">
+                        <option value="">Wszyscy instruktorzy</option>
+                        @foreach($instructors as $instructor)
+                            <option value="{{ $instructor->id }}" {{ $instructorId === $instructor->id ? 'selected' : '' }}>
+                                {{ $instructor->surname }} {{ $instructor->name }} ({{ $instructor->email }})
+                            </option>
+                        @endforeach
+                    </select>
                 </div>
                 <div class="col-md-2">
                     <label for="type" class="form-label small text-muted mb-1">Typ</label>
@@ -49,13 +60,13 @@
                     <label for="result" class="form-label small text-muted mb-1">Wynik</label>
                     <select class="form-select form-select-sm" id="result" name="result">
                         <option value="">Wszystkie</option>
-                        <option value="passed" {{ $result === 'passed' ? 'selected' : '' }}>Zdał(a)</option>
-                        <option value="failed" {{ $result === 'failed' ? 'selected' : '' }}>Nie zdał(a)</option>
+                        <option value="passed" {{ $result === 'passed' ? 'selected' : '' }}>Pozytywny</option>
+                        <option value="failed" {{ $result === 'failed' ? 'selected' : '' }}>Negatywny</option>
                     </select>
                 </div>
-                <div class="col-md-3 d-flex gap-2">
+                <div class="col-12 d-flex gap-2 mt-2">
                     <button type="submit" class="btn btn-primary btn-sm">Filtruj</button>
-                    @if($search !== '' || $type || $category || $result)
+                    @if($search !== '' || $instructorId || $type || $category || $result)
                         <a href="{{ route('admin.exams.index') }}" class="btn btn-outline-secondary btn-sm">Wyczyść</a>
                     @endif
                 </div>
@@ -96,9 +107,9 @@
                                 <td>{{ $exam->category === 'theory' ? 'Teoria' : 'Praktyka' }}</td>
                                 <td>
                                     @if($exam->result === 'passed')
-                                        <span class="badge bg-success">Zdał(a)</span>
+                                        <span class="badge bg-success">Pozytywny</span>
                                     @else
-                                        <span class="badge bg-danger">Nie zdał(a)</span>
+                                        <span class="badge bg-danger">Negatywny</span>
                                     @endif
                                 </td>
                                 <td>
